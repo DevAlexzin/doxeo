@@ -1,7 +1,7 @@
 import "./settings.js";
 import handler from '#handler';
 import events from '#events';
-import makeWASocket, { Browsers, makeCacheableSignalKeyStore, useMultiFileAuthState, fetchLatestBaileysVersion, jidDecode, DisconnectReason } from '@dnuzi/baileys';
+import makeWASocket, { Browsers, makeCacheableSignalKeyStore, useMultiFileAuthState, fetchLatestBaileysVersion, jidDecode, DisconnectReason } from 'baileys';
 import pino from "pino";
 import qrcode from "qrcode-terminal";
 import chalk from "chalk";
@@ -28,6 +28,7 @@ let phoneInput = "";
 let lineM = '▓▒░ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ░▒▓'
 const methodCodeQR = process.argv.includes("--qr");
 const methodCode = process.argv.includes("code");
+
 function normalizePhone(input) {
   let s = String(input).replace(/\D/g, '');
   if (!s) return '';
@@ -55,9 +56,7 @@ console.log(chalk.hex('#FF007F')(`
  ╚══════════════════════════════════════════════════════════╝
 `));
 
-console.log(chalk.cyan.bold(`Este proyecto fue dedicado a Mai <3 \n`));
-
-// -----------------------------------------------------------------
+console.log(chalk.cyan.bold(` Este proyecto fue dedicado a Maii <3 \n`));
 
 if (!fs.existsSync('./lib/system/tmp')) fs.mkdirSync('./lib/system/tmp', { recursive: true });
 global.conns = global.conns || [];
@@ -66,12 +65,12 @@ const msgLimit = 500;
 
 async function initDB() {
   try {
-  db.initDB();
-  // db.clearDB();
-  log.info('Base de datos (Data Center) cargada correctamente.');
+    db.initDB();
+    // db.clearDB();
+    log.info('Base de datos (Data Center) cargada correctamente.');
   } catch (e) {
-  log.error('Fallo crítico al cargar la Base de datos.');
-   }
+    log.error('Fallo crítico al cargar la Base de datos.');
+  }
 }
 
 function clearSession() {
@@ -98,7 +97,7 @@ if (methodCodeQR) {
     phoneNumber = normalizePhone(phoneInput);
   }
 } else if (!fs.existsSync("./Sessions/Owner/creds.json")) {
-    opcion = readlineSync.question(`╭${lineM}  
+  opcion = readlineSync.question(`╭${lineM}  
 ┊ ${chalk.redBright('╭┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}
 ┊ ${chalk.redBright('┊')} ${chalk.red.bgRed.bold.white(' PROTOCOLO DE ENLACE SEGURO ')}
 ┊ ${chalk.redBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}   
@@ -112,6 +111,7 @@ if (methodCodeQR) {
 ┊ ${chalk.redBright('┊')} ${chalk.italic.magenta('la opcion para conectarse.')}
 ┊ ${chalk.redBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')} 
 ╰${lineM}\n${chalk.bold.magentaBright('---> ')}`);
+  
   while (!/^[1-2]$/.test(opcion)) {
     console.log(chalk.bold.redBright(`[ERROR] Opción inválida. Ingrese 1 o 2.`));
     opcion = readlineSync.question("--> ");
@@ -222,7 +222,6 @@ export async function startBot() {
       log.success(`Conexión establecida con éxito. Nodo: ${userName}`);
       if (!botReady) {
         botReady = true;
-        // ❌ ELIMINADO: El bloque que iniciaba el compeChecker
       }
     }
     if (isNewLogin) log.info("Nuevo dispositivo vinculado detectado.");
