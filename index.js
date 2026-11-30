@@ -1,7 +1,7 @@
 import "./settings.js";
 import handler from '#handler';
 import events from '#events';
-import makeWASocket, { Browsers, makeCacheableSignalKeyStore, useMultiFileAuthState, fetchLatestBaileysVersion, jidDecode, DisconnectReason } from 'baileys';
+import makeWASocket, { Browsers, makeCacheableSignalKeyStore, useMultiFileAuthState, fetchLatestBaileysVersion, jidDecode, DisconnectReason } from '@dnuzi/baileys';
 import pino from "pino";
 import qrcode from "qrcode-terminal";
 import chalk from "chalk";
@@ -17,15 +17,15 @@ import db from '#db';
 // ❌ ELIMINADO: import { iniciarCompeChecker } from './cmds/compeChecker.js';
 
 const log = {
-  info: (msg) => console.log(chalk.bgBlue.white.bold(` INFO `), chalk.white(msg)),
-  success: (msg) => console.log(chalk.bgGreen.white.bold(` SUCCESS `), chalk.greenBright(msg)),
-  warn: (msg) => console.log(chalk.bgYellowBright.blueBright.bold(` WARNING `), chalk.yellow(msg)),
-  error: (msg) => console.log(chalk.bgRed.white.bold(` ERROR `), chalk.redBright(msg))
+  info: (msg) => console.log(chalk.bgGray.white.bold(` [ INTEL ] `), chalk.white(msg)),
+  success: (msg) => console.log(chalk.bgGreen.black.bold(` [ SECURE ] `), chalk.greenBright(msg)),
+  warn: (msg) => console.log(chalk.bgYellowBright.black.bold(` [ WARN ] `), chalk.yellow(msg)),
+  error: (msg) => console.log(chalk.bgRed.white.bold(` [ ALERT ] `), chalk.redBright(msg))
 };
 
 let phoneNumber = "";
 let phoneInput = "";
-let lineM = '⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ 》'
+let lineM = '▓▒░ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ⋯ ░▒▓'
 const methodCodeQR = process.argv.includes("--qr");
 const methodCode = process.argv.includes("code");
 function normalizePhone(input) {
@@ -38,11 +38,26 @@ function normalizePhone(input) {
   return s;
 }
 
-console.log(chalk.blue.bold('\n INICIANDO SISTEMA ...'))
-console.log(chalk.cyan(`
-      Hr vip | Bot
-     Powered by Alexander ~
+// --- BANNER PERSONALIZADO DOXEO ---
+console.log(chalk.red.bold(`\n
+ ██████╗  ██████╗ ██╗  ██╗███████╗ ██████╗ 
+ ██╔══██╗██╔═══██╗╚██╗██╔╝██╔════╝██╔═══██╗
+ ██║  ██║██║   ██║ ╚███╔╝ █████╗  ██║   ██║
+ ██║  ██║██║   ██║ ██╔██╗ ██╔══╝  ██║   ██║
+ ██████╔╝╚██████╔╝██╔╝ ██╗███████╗╚██████╔╝
+ ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚══════╝ ╚═════╝ 
 `))
+
+console.log(chalk.hex('#FF007F')(`
+ ╔══════════════════════════════════════════════════════════╗
+ ║        🕵️‍♂️  SISTEMA DE RASTREO E INTELIGENCIA  🕵️‍♂️        ║
+ ║             「 D O X E O   S Y S T E M 」                ║
+ ╚══════════════════════════════════════════════════════════╝
+`));
+
+console.log(chalk.cyan.bold(`Este proyecto fue dedicado a Mai <3 \n`));
+
+// -----------------------------------------------------------------
 
 if (!fs.existsSync('./lib/system/tmp')) fs.mkdirSync('./lib/system/tmp', { recursive: true });
 global.conns = global.conns || [];
@@ -53,9 +68,9 @@ async function initDB() {
   try {
   db.initDB();
   // db.clearDB();
-  log.info('Base de datos cargada correctamente.');
+  log.info('Base de datos (Data Center) cargada correctamente.');
   } catch (e) {
-  log.error('La Base de datos no fué cargada.');
+  log.error('Fallo crítico al cargar la Base de datos.');
    }
 }
 
@@ -66,7 +81,7 @@ function clearSession() {
     for (const file of fs.readdirSync(sessionDir)) {
       try { fs.unlinkSync(path.join(sessionDir, file)); } catch {}
     }
-    log.warn('Sesión del principal eliminada — reiniciando para vincular de nuevo...');
+    log.warn('Credenciales de acceso eliminadas — reiniciando nodo de conexión...');
   } catch (e) {
     log.error(`clearSession → ${e?.message || e}`);
   }
@@ -78,31 +93,31 @@ if (methodCodeQR) {
 } else if (methodCode) {
   opcion = "2";
   if (!phoneNumber) {
-    console.log(chalk.bold.redBright(`\nPor favor, Ingrese el número de WhatsApp.\n${chalk.bold.yellowBright("Ejemplo: +57301******")}\n${chalk.bold.magentaBright('---> ')}`));
+    console.log(chalk.bold.redBright(`\n[!] Ingrese el número de WhatsApp objetivo (Ej: +57301******)\n${chalk.bold.magentaBright('---> ')}`));
     phoneInput = readlineSync.question("");
     phoneNumber = normalizePhone(phoneInput);
   }
 } else if (!fs.existsSync("./Sessions/Owner/creds.json")) {
     opcion = readlineSync.question(`╭${lineM}  
-┊ ${chalk.blueBright('╭┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}
-┊ ${chalk.blueBright('┊')} ${chalk.blue.bgBlue.bold.cyan('METODO DE VINCULACION')}
-┊ ${chalk.blueBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}   
-┊ ${chalk.blueBright('╭┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}     
-┊ ${chalk.blueBright('┊')} ${chalk.green.bgMagenta.bold.yellow('COMO DESEA CONECTARSE?')}
-┊ ${chalk.blueBright('┊')} ${chalk.bold.redBright('=>  Opcion 1:')} ${chalk.greenBright('Codigo QR.')}
-┊ ${chalk.blueBright('┊')} ${chalk.bold.redBright('=>  Opcion 2:')} ${chalk.greenBright('Codigo de 8 digitos.')}
-┊ ${chalk.blueBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}
-┊ ${chalk.blueBright('╭┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}     
-┊ ${chalk.blueBright('┊')} ${chalk.italic.magenta('Escriba solo el numero de')}
-┊ ${chalk.blueBright('┊')} ${chalk.italic.magenta('la opcion para conectarse.')}
-┊ ${chalk.blueBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')} 
+┊ ${chalk.redBright('╭┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}
+┊ ${chalk.redBright('┊')} ${chalk.red.bgRed.bold.white(' PROTOCOLO DE ENLACE SEGURO ')}
+┊ ${chalk.redBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}   
+┊ ${chalk.redBright('╭┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}     
+┊ ${chalk.redBright('┊')} ${chalk.green.bgMagenta.bold.yellow('SELECCIONE EL MÉTODO DE INFILTRACIÓN:')}
+┊ ${chalk.redBright('┊')} ${chalk.bold.redBright('=>  [1]:')} ${chalk.greenBright('Escanear Código QR.')}
+┊ ${chalk.redBright('┊')} ${chalk.bold.redBright('=>  [2]:')} ${chalk.greenBright('Código de Emparejamiento (8 dígitos).')}
+┊ ${chalk.redBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}
+┊ ${chalk.redBright('╭┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')}     
+┊ ${chalk.redBright('┊')} ${chalk.italic.magenta('Escriba solo el numero de')}
+┊ ${chalk.redBright('┊')} ${chalk.italic.magenta('la opcion para conectarse.')}
+┊ ${chalk.redBright('╰┅┅┅┅┅┅┅┅┅┅┅┅┅┅┅')} 
 ╰${lineM}\n${chalk.bold.magentaBright('---> ')}`);
   while (!/^[1-2]$/.test(opcion)) {
-    console.log(chalk.bold.redBright(`No se permiten numeros que no sean 1 o 2, tampoco letras o símbolos especiales.`));
+    console.log(chalk.bold.redBright(`[ERROR] Opción inválida. Ingrese 1 o 2.`));
     opcion = readlineSync.question("--> ");
   }
   if (opcion === "2") {
-    console.log(chalk.bold.redBright(`\nPor favor, Ingrese el número de WhatsApp.\n${chalk.bold.yellowBright("Ejemplo: +57301******")}\n${chalk.bold.magentaBright('---> ')}`));
+    console.log(chalk.bold.redBright(`\n[!] Ingrese el número de WhatsApp a intervenir (Ej: +57301******)\n${chalk.bold.magentaBright('---> ')}`));
     phoneInput = readlineSync.question("");
     phoneNumber = normalizePhone(phoneInput);
   }
@@ -124,6 +139,7 @@ export async function startBot() {
   const saveCreds = () => { clearTimeout(saveCredsTimer); saveCredsTimer = setTimeout(saveCredsDB, 2000); };
   console.info = () => {};
   console.debug = () => {};
+  
   const sock = makeWASocket({
     version,
     logger: pino({ level: 'silent' }),
@@ -156,10 +172,10 @@ export async function startBot() {
         if (!state.creds.registered) {
           const pairing = await sock.requestPairingCode(phoneNumber);
           const codeBot = pairing?.match(/.{1,4}/g)?.join("-") || pairing;
-          console.log(chalk.bold.white(chalk.bgMagenta(`Código de emparejamiento:`)), chalk.bold.white(chalk.white(codeBot)));
+          console.log(chalk.bold.white(chalk.bgRed(`[ CÓDIGO DE ACCESO GENERADO ]`)), chalk.bold.white(chalk.white(codeBot)));
         }
       } catch (err) {
-        console.log(chalk.red("Error al generar código:"), err);
+        console.log(chalk.red("Error al generar código de acceso:"), err);
       }
     }, 3000);
   }
@@ -178,7 +194,7 @@ export async function startBot() {
         if ((msg.messageTimestamp * 1000) < bootTime - 15_000) continue;
         if (msg.message.ephemeralMessage) msg.message = msg.message.ephemeralMessage.message;
         const m = await smsg(sock, msg);
-        if (typeof handler === 'function') handler(sock, m, messages).catch((err) => console.error('[ ✿  ]  Main Owner »', err?.message));
+        if (typeof handler === 'function') handler(sock, m, messages).catch((err) => console.error('[ ❌ ]  Error en Handler »', err?.message));
       } catch (err) {
         console.error('Error:', err);
       }
@@ -194,44 +210,43 @@ export async function startBot() {
     const { qr, connection, lastDisconnect, isNewLogin, receivedPendingNotifications } = update;
     if (qr != 0 && qr != undefined || methodCodeQR) {
       if (opcion == '1' || methodCodeQR) {
-        console.log(chalk.green.bold("[ ✿ ] Escanea este código QR"));
+        console.log(chalk.green.bold("[ 🕵️‍♂️ ] Escanee este código QR para iniciar el rastreo"));
         qrcode.generate(qr, { small: true });
       }
     }
     if (connection === "open") {
-
       bootTime = Date.now();
       reconexion = 0;
       isRestarting = false;
       const userName = sock.user.name || "Desconocido";
-      log.success(`Conectado a: ${userName}`);
+      log.success(`Conexión establecida con éxito. Nodo: ${userName}`);
       if (!botReady) {
         botReady = true;
         // ❌ ELIMINADO: El bloque que iniciaba el compeChecker
       }
     }
-    if (isNewLogin) log.info("Nuevo dispositivo detectado");
+    if (isNewLogin) log.info("Nuevo dispositivo vinculado detectado.");
     if (receivedPendingNotifications === true) {
-      log.warn("Por favor espere aproximadamente 1 minuto...");
+      log.warn("Sincronizando registros... Por favor espere aproximadamente 1 minuto.");
       sock.ev.flush();
     }
     if (connection === "close") {
       const reason = lastDisconnect?.error?.output?.statusCode || 0;
       if ([DisconnectReason.loggedOut, DisconnectReason.forbidden, DisconnectReason.multideviceMismatch].includes(reason)) {
-        log.warn(`Principal desvinculado (${reason}) — limpiando sesión y reiniciando...`);
+        log.warn(`Conexión comprometida o cerrada (${reason}) — Purgando sesión y reiniciando...`);
         botReady = false;
         isRestarting = false;
         clearSession();
         process.exit(1);
       }
       if (reason === DisconnectReason.connectionReplaced) {
-        log.warn("Conexión reemplazada — cerrá la otra sesión antes de reconectar.");
+        log.warn("ALERTA: Conexión reemplazada. Cierre la otra sesión antes de reconectar.");
         isRestarting = false;
         return;
       }
       reconexion++;
       if (reconexion > retriesLimit) {
-        log.error(`Demasiados reintentos (${retriesLimit}) — sesión posiblemente corrupta, limpiando...`);
+        log.error(`Demasiados intentos fallidos (${retriesLimit}) — Sesión corrupta, limpiando...`);
         botReady = false;
         reconexion = 0;
         isRestarting = false;
@@ -240,13 +255,13 @@ export async function startBot() {
       }
       const delay = Math.min(3000 * reconexion, 30000);
       const reasonMessages = {
-        [DisconnectReason.connectionLost]: "Se perdió la conexión al servidor, intentando reconectar...",
-        [DisconnectReason.connectionClosed]: "Conexión cerrada, intentando reconectarse...",
-        [DisconnectReason.restartRequired]: "Es necesario reiniciar...",
-        [DisconnectReason.timedOut]: "Tiempo de conexión agotado, intentando reconectarse...",
-        [DisconnectReason.badSession]: "Sesión inválida, limpiando y reconectando...",
+        [DisconnectReason.connectionLost]: "Se perdió la señal de red. Reintentando...",
+        [DisconnectReason.connectionClosed]: "Conexión cerrada por el servidor. Reintentando...",
+        [DisconnectReason.restartRequired]: "Reinicio del protocolo requerido...",
+        [DisconnectReason.timedOut]: "Tiempo de espera agotado. Reintentando...",
+        [DisconnectReason.badSession]: "Sesión corrupta, limpiando y reconectando...",
       };
-      log.warn(reasonMessages[reason] || `Desconexión (${reason}), reconectando en ${delay / 1000}s...`);
+      log.warn(reasonMessages[reason] || `Desconexión detectada (${reason}). Reconectando en ${delay / 1000}s...`);
       isRestarting = false;
       setTimeout(startBot, delay);
     }
